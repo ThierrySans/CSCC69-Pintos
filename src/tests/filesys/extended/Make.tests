@@ -48,6 +48,7 @@ GETCMD += 2> $(TEST)-persistence.errors $(if $(VERBOSE),|tee,>) $(TEST)-persiste
 tests/filesys/extended/%.output: kernel.bin
 	rm -f tmp.dsk
 	pintos-mkdisk tmp.dsk --filesys-size=2
+	$(call record_run,$(TEST) $(TEST)-persistence)
 	$(TESTCMD)
 	$(GETCMD)
 	rm -f tmp.dsk

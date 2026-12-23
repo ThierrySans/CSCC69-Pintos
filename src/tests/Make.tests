@@ -70,8 +70,19 @@ endif
 TESTCMD += $(if $($(TEST)_ARGS),run '$(*F) $($(TEST)_ARGS)',run $(*F))
 TESTCMD += < /dev/null
 TESTCMD += 2> $(TEST).errors $(if $(VERBOSE),|tee,>) $(TEST).output
+# Track executions within this make invocation only. Rechecking an old
+# .output should not report another run.
+reported_tests :=
+ifdef PINTOS_LOG_URL
+define record_run
+$(eval reported_tests += $(1))
+endef
+endif
+
 %.output: kernel.bin loader.bin
+	$(call record_run,$(TEST))
 	$(TESTCMD)
 
 %.result: %.ck %.output
 	perl -I$(SRCDIR) $< $* $@
+	@$(if $(filter $*,$(reported_tests)),timeout -k 1 3 /usr/local/bin/pintos-telemetry '$*' </dev/null >/dev/null 2>&1 &)
